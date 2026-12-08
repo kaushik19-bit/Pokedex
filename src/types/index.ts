@@ -24,4 +24,5 @@ export type TabParamList = {
   Home: undefined;
   Explore: undefined;
   Favorites: undefined;
+  More: undefined;
 };

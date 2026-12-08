@@ -3,6 +3,7 @@ import {Pressable, ScrollView, StyleSheet, Text, TextInput, View} from 'react-na
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {useColors} from '../theme/useColors';
+import {SearchIcon} from '../components';
 import {useFilterStore} from '../store';
 import {fetchTypes} from '../utils/api';
 import {cap, typeColor} from '../utils';
@@ -36,7 +37,7 @@ export function FilterScreen({navigation}: Props) {
         </View>
 
         <View style={[styles.searchRow, {backgroundColor: colors.card, borderColor: colors.line}]}>
-          <Text style={{color: colors.mute, fontSize: 18, marginRight: 10}}>⌕</Text>
+          <View style={{marginRight: 10}}><SearchIcon color={colors.mute} size={22} /></View>
           <TextInput
             style={[styles.searchInput, {color: colors.ink}]}
             placeholder="Search by name or ID..."

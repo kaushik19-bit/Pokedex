@@ -4,8 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {CompositeScreenProps} from '@react-navigation/native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {Empty, ErrorView, Loader, TypeBadge} from '../components';
-import {FilterIcon} from '../components/FilterIcon';
+import {Empty, ErrorView, FilterIcon, Loader, TypeBadge} from '../components';
 import {fetchPokemon, fetchPokemonByType} from '../utils/api';
 import {cap, idFromUrl, padId, typeColor} from '../utils';
 import {detailCache} from '../utils/pokemonCache';
@@ -110,12 +109,12 @@ export function ExploreScreen({navigation}: Props) {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingVertical: 12}}>
           {CHIPS.map(({name, color}) => {
             const on = chip === name;
-            const onColor = color || colors.acc;
+            const tint = (color || '#888888') + '38';
             return (
               <Pressable
                 key={name}
                 onPress={() => setChip(name)}
-                style={[styles.chip, {borderColor: on ? onColor : colors.line, backgroundColor: on ? onColor : colors.card}]}>
+                style={[styles.chip, {borderColor: on ? colors.acc : colors.line, backgroundColor: on ? colors.acc : tint}]}>
                 <Text style={[styles.chipText, {color: on ? '#fff' : colors.ink}]}>{name}</Text>
               </Pressable>
             );

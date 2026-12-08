@@ -1,17 +1,15 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {HomeScreen, ExploreScreen, FavoritesScreen} from '../screens';
+import {ExploreScreen, FavoritesScreen, HomeScreen, MoreScreen} from '../screens';
 import {TabParamList} from '../types';
 import {useColors} from '../theme/useColors';
-import {useThemeStore} from '../store';
-import {Pokeball} from '../components';
+import {GridIcon, HomeIcon, MenuIcon, Pokeball} from '../components';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 export function TabNavigator() {
   const colors = useColors();
-  const toggle = useThemeStore(s => s.toggle);
 
   return (
     <Tab.Navigator
@@ -19,19 +17,23 @@ export function TabNavigator() {
       tabBar={({state, navigation}) => {
         const active = state.routes[state.index].name;
         const go = (name: keyof TabParamList) => navigation.navigate(name);
-        const item = (name: keyof TabParamList, icon: string, label: string) => {
+        const item = (name: keyof TabParamList, Icon: React.ComponentType<{color?: string; size?: number}>, label: string) => {
           const on = active === name;
+          const c = on ? colors.acc : colors.mute;
           return (
             <Pressable key={name} style={styles.item} onPress={() => go(name)}>
-              <Text style={[styles.icon, {color: on ? colors.acc : colors.mute}]}>{icon}</Text>
-              <Text style={[styles.label, {color: on ? colors.acc : colors.mute, fontWeight: on ? '800' : '700'}]}>{label}</Text>
+              <Icon color={c} size={24} />
+              <Text style={[styles.label, {color: c, fontWeight: on ? '800' : '700'}]}>{label}</Text>
             </Pressable>
           );
         };
+        const Star = ({color = colors.mute, size = 24}: {color?: string; size?: number}) => (
+          <Text style={{fontSize: size, color, lineHeight: size + 2}}>☆</Text>
+        );
         return (
           <View style={[styles.bar, {backgroundColor: colors.tab, borderTopColor: colors.line}]}>
-            {item('Home', '⌂', 'Home')}
-            {item('Explore', '☆', 'Favorites')}
+            {item('Home', HomeIcon, 'Home')}
+            {item('Explore', Star, 'Favorites')}
             <Pressable style={styles.center} onPress={() => {
               const id = Math.floor(Math.random() * 1025) + 1;
               navigation.getParent()?.navigate('Detail', {id});
@@ -40,17 +42,15 @@ export function TabNavigator() {
                 <Pokeball size={52} />
               </View>
             </Pressable>
-            {item('Favorites', '▦', 'Collection')}
-            <Pressable style={styles.item} onPress={toggle}>
-              <Text style={[styles.icon, {color: colors.mute}]}>≡</Text>
-              <Text style={[styles.label, {color: colors.mute}]}>More</Text>
-            </Pressable>
+            {item('Favorites', GridIcon, 'Collection')}
+            {item('More', MenuIcon, 'More')}
           </View>
         );
       }}>
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Explore" component={ExploreScreen} />
       <Tab.Screen name="Favorites" component={FavoritesScreen} />
+      <Tab.Screen name="More" component={MoreScreen} />
     </Tab.Navigator>
   );
 }

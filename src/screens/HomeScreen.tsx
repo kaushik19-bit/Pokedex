@@ -4,8 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {CompositeScreenProps} from '@react-navigation/native';
 import {BottomTabScreenProps} from '@react-navigation/bottom-tabs';
-import {Empty, ErrorView, Loader, Pokeball, PokemonListCard, TypeBadge} from '../components';
-import {FilterIcon} from '../components/FilterIcon';
+import {Empty, ErrorView, FilterIcon, GearIcon, HeartIcon, Loader, Pokeball, PokemonListCard, SearchIcon, TypeBadge} from '../components';
 import {fetchPokemon, fetchPokemonByType} from '../utils/api';
 import {cap, idFromUrl, padId, typeColor} from '../utils';
 import {usePokemonList} from '../utils/usePokemonList';
@@ -89,17 +88,17 @@ export function HomeScreen({navigation}: Props) {
         </View>
         <View style={{flexDirection: 'row'}}>
           <Pressable onPress={() => navigation.navigate('Favorites')} style={styles.iconBtn}>
-            <Text style={{fontSize: 20, color: colors.danger}}>♥</Text>
+            <HeartIcon color={colors.danger} size={24} filled />
           </Pressable>
           <Pressable onPress={toggleTheme} style={styles.iconBtn}>
-            <Text style={{fontSize: 20, color: colors.ink}}>⚙</Text>
+            <GearIcon color={colors.ink} size={24} />
           </Pressable>
         </View>
       </View>
 
       <View style={styles.searchWrap}>
         <View style={[styles.searchRow, {backgroundColor: colors.card, borderColor: colors.line}]}>
-          <Text style={{color: colors.mute, fontSize: 18, marginRight: 10}}>⌕</Text>
+          <View style={{marginRight: 10}}><SearchIcon color={colors.mute} size={22} /></View>
           <TextInput
             style={[styles.searchInput, {color: colors.ink}]}
             placeholder="Search Pokémon by name or ID..."
@@ -123,18 +122,24 @@ export function HomeScreen({navigation}: Props) {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingVertical: 12}}>
-        <Pressable style={[styles.chip, {borderColor: colors.line, backgroundColor: !selTypes.length && gen === 'all' ? colors.acc : colors.card}]} onPress={() => clear()}>
-          <Text style={[styles.chipText, {color: !selTypes.length && gen === 'all' ? '#fff' : colors.ink}]}>All</Text>
-        </Pressable>
+        {(() => {
+          const on = !selTypes.length && gen === 'all';
+          return (
+            <Pressable style={[styles.chip, {borderColor: on ? colors.acc : colors.line, backgroundColor: on ? colors.acc : '#88888838'}]} onPress={() => clear()}>
+              <Text style={[styles.chipText, {color: on ? '#fff' : colors.ink}]}>All</Text>
+            </Pressable>
+          );
+        })()}
         {QUICK_TYPES.map(t => {
           const on = selTypes.length === 1 && selTypes[0] === t;
+          const c = typeColor(t);
           return (
-            <Pressable key={t} style={[styles.chip, {borderColor: on ? typeColor(t) : colors.line, backgroundColor: on ? typeColor(t) : colors.card}]} onPress={() => setTypes(on ? [] : [t])}>
+            <Pressable key={t} style={[styles.chip, {borderColor: on ? colors.acc : colors.line, backgroundColor: on ? colors.acc : c + '38'}]} onPress={() => setTypes(on ? [] : [t])}>
               <Text style={[styles.chipText, {color: on ? '#fff' : colors.ink}]}>{cap(t)}</Text>
             </Pressable>
           );
         })}
-        <Pressable style={[styles.chip, {borderColor: colors.line, backgroundColor: colors.card}]} onPress={() => navigation.navigate('Filter')}>
+        <Pressable style={[styles.chip, {borderColor: colors.line, backgroundColor: '#88888838'}]} onPress={() => navigation.navigate('Filter')}>
           <Text style={[styles.chipText, {color: colors.ink}]}>More ▾</Text>
         </Pressable>
       </ScrollView>

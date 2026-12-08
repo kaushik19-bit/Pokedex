@@ -1,45 +1,27 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React, {useEffect} from 'react';
+import {StatusBar} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {NavigationContainer, DarkTheme, DefaultTheme} from '@react-navigation/native';
+import {AppNavigator} from './src/navigations';
+import {useFavStore, useThemeStore} from './src/store';
+import {dark, light} from './src/theme';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+export default function App() {
+  const hydrate = useFavStore(s => s.hydrate);
+  const isDark = useThemeStore(s => s.dark);
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  useEffect(() => { hydrate(); }, [hydrate]);
+
+  const navTheme = isDark
+    ? {...DarkTheme, colors: {...DarkTheme.colors, background: dark.bg, card: dark.card, text: dark.ink, border: dark.line}}
+    : {...DefaultTheme, colors: {...DefaultTheme.colors, background: light.bg, card: light.card, text: light.ink, border: light.line}};
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <NavigationContainer theme={navTheme}>
+        <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
+        <AppNavigator />
+      </NavigationContainer>
     </SafeAreaProvider>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;

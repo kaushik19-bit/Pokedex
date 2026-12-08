@@ -1,97 +1,51 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# CreatureDex (Pokédex)
 
-# Getting Started
+React Native app (bare RN CLI) that lets you browse Pokémon from PokéAPI, view details, search/filter, and keep a persistent favourites collection.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Run
 
-## Step 1: Start Metro
-
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
-
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+```bash
+npm install
+# iOS (after native deps change)
+cd ios && pod install && cd ..
 npm run ios
-
-# OR using Yarn
-yarn ios
+# Android
+npm run android
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Start Metro separately if needed: `npm start`.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## What it does
 
-## Step 3: Modify your app
+- **Home**: paginated Pokémon grid (artwork, name, ID, type badges) with name/ID search and load-more on scroll.
+- **Details**: high-res artwork, types, height/weight, base stats, abilities, add/remove favourite.
+- **Explore**: search + type filter chips (from API) over the Pokémon list; clear to reset.
+- **Favourites**: saved Pokémon with collection count/progress vs total available; persisted with AsyncStorage; empty state.
 
-Now that you have successfully run the app, let's make changes!
+## Architecture
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```
+src/
+  assets/        # app assets placeholder
+  components/    # UI components + index.ts barrel
+  constants/     # API/config/constants
+  navigations/   # AppNavigator (stack) + TabNavigator (bottom tabs)
+  screens/       # Home, Explore, Favorites, Detail
+  store/         # Zustand store (favourites) persisted to AsyncStorage
+  theme/         # colors
+  types/         # shared TS types
+  utils/         # API calls, helpers, small hooks/cache
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+- Navigation: React Navigation (native stack + bottom tabs).
+- State: Zustand store (`src/store/useFavStore.ts`) for favourites. No API context.
+- Data: PokéAPI v2 calls in `src/utils/api.ts`, mapped to app types.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## API
 
-## Congratulations! :tada:
+Live data from [PokéAPI v2](https://pokeapi.co/docs/v2) (no API key): names/IDs, official artwork sprites, types, base stats, abilities, height, weight, listing and type filters.
 
-You've successfully run and modified your React Native App. :partying_face:
+## Notes
 
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Network errors show a retry action; lists/cards show loading states.
+- Favourites store the Pokémon snapshot so the collection works offline after first save.
